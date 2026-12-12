@@ -1,7 +1,7 @@
 {
   "name": "unraid-mcp",
   "displayName": "Unraid MCP",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Manage an Unraid server from Claude Code: array, disks, Docker containers, VMs, shares, notifications, metrics and more via the Unraid GraphQL API.",
   "author": { "name": "ToxicTolerance" },
   "license": "MIT",
@@ -30,7 +30,7 @@
   "mcpServers": {
     "unraid": {
       "command": "uv",
-      "args": ["run", "--directory", "${CLAUDE_PLUGIN_ROOT}", "--no-dev", "unraid-mcp-server"],
+      "args": ["run", "--directory", "${CLAUDE_PLUGIN_ROOT}", "--no-dev", "python", "-m", "unraid_mcp.main"],
       "env": {
         "UNRAID_MCP_TRANSPORT": "stdio",
         "UNRAID_API_URL": "${user_config.api_url}",

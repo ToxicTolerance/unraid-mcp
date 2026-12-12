@@ -84,7 +84,7 @@ claude mcp add --transport stdio --scope user \
   --env UNRAID_MCP_TRANSPORT=stdio \
   --env UNRAID_API_URL=https://your-unraid-server/graphql \
   --env UNRAID_API_KEY=your_api_key \
-  unraid -- uv run --directory /path/to/unraid-mcp unraid-mcp-server
+  unraid -- uv run --directory /path/to/unraid-mcp python -m unraid_mcp.main
 ```
 
 If the clone contains a `.env` file, the URL and key can be left out of the command.
@@ -103,7 +103,7 @@ Add this to the client's MCP configuration:
   "mcpServers": {
     "unraid": {
       "command": "uv",
-      "args": ["run", "--directory", "/path/to/unraid-mcp", "unraid-mcp-server"],
+      "args": ["run", "--directory", "/path/to/unraid-mcp", "python", "-m", "unraid_mcp.main"],
       "env": {
         "UNRAID_MCP_TRANSPORT": "stdio",
         "UNRAID_API_URL": "https://your-unraid-server/graphql",
@@ -363,6 +363,8 @@ Unraid's redirect to `https://`.
 - Check that `uv --version` works in a new terminal. Claude Code starts the server with `uv run`.
 - The first start downloads dependencies and can take a minute. Reload with `/reload-plugins` afterwards.
 - Look at the server log in `unraid_mcp/logs/unraid-mcp.log` inside the plugin directory.
+- On Windows, an instance started by plugin version 0.2.0 blocks newer ones ("failed to remove file ...
+  unraid-mcp-server.exe"). Close every Claude Code window and the Claude app once, then start them again.
 
 </details>
 
