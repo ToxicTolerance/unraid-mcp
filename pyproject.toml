@@ -7,7 +7,8 @@ name = "unraid-mcp"
 version = "0.2.0"
 description = "MCP Server for Unraid API - provides tools to interact with an Unraid server's GraphQL API"
 authors = [
-    {name = "jmagar", email = "jmagar@users.noreply.github.com"}
+    {name = "jmagar", email = "jmagar@users.noreply.github.com"},
+    {name = "ToxicTolerance", email = "40590021+ToxicTolerance@users.noreply.github.com"},
 ]
 readme = "README.md"
 license = {text = "MIT"}
