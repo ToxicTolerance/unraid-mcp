@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-label="Unraid MCP - manage your Unraid server from Claude Code and any MCP client">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14110f"/>
+      <stop offset="1" stop-color="#1f1612"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff8c2f"/>
+      <stop offset="1" stop-color="#e22828"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff6a2b" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#ff6a2b" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+    <clipPath id="card"><rect width="1280" height="360" rx="24"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect width="1280" height="360" fill="url(#bg)"/>
+    <rect width="1280" height="360" fill="url(#grid)"/>
+    <circle cx="1010" cy="180" r="330" fill="url(#glow)"/>
+    <rect x="0" y="354" width="1280" height="6" fill="url(#accent)"/>
+
+    <!-- Left: title -->
+    <g font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+      <rect x="80" y="74" width="240" height="30" rx="15" fill="#ff6a2b" fill-opacity="0.14" stroke="#ff8c2f" stroke-opacity="0.45"/>
+      <text x="200" y="94" text-anchor="middle" font-size="13" font-weight="600" letter-spacing="1.6" fill="#ffab73">MODEL CONTEXT PROTOCOL</text>
+
+      <text x="78" y="182" font-size="84" font-weight="800" letter-spacing="-2.5" fill="#ffffff">Unraid <tspan fill="url(#accent)">MCP</tspan></text>
+      <text x="80" y="228" font-size="22" fill="#c9bfb8">Manage your Unraid server from Claude Code and any MCP client</text>
+
+      <g font-size="15" font-weight="600" fill="#efe7e1">
+        <rect x="80" y="262" width="104" height="36" rx="18" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.14"/>
+        <text x="132" y="285" text-anchor="middle">55 tools</text>
+        <rect x="196" y="262" width="176" height="36" rx="18" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.14"/>
+        <text x="284" y="285" text-anchor="middle">Claude Code plugin</text>
+        <rect x="384" y="262" width="166" height="36" rx="18" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.14"/>
+        <text x="467" y="285" text-anchor="middle">Unraid API 4.37</text>
+        <rect x="562" y="262" width="150" height="36" rx="18" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.14"/>
+        <text x="637" y="285" text-anchor="middle">stdio · HTTP</text>
+      </g>
+    </g>
+
+    <!-- Right: assistant node linked to a drive stack -->
+    <g>
+      <path d="M906 173H962" stroke="#ff7a2d" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 11"/>
+
+      <!-- assistant / chat node -->
+      <rect x="800" y="134" width="96" height="78" rx="18" fill="#241a15" stroke="#ff8c2f" stroke-opacity="0.6" stroke-width="2"/>
+      <path d="M822 212l-4 22 24-22z" fill="#241a15" stroke="#ff8c2f" stroke-opacity="0.6" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="816" y="208" width="30" height="6" fill="#241a15"/>
+      <path d="M848 150l5.5 17.5L871 173l-17.5 5.5L848 196l-5.5-17.5L825 173l17.5-5.5z" fill="url(#accent)"/>
+
+      <!-- drive stack -->
+      <g fill="#241a15" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2">
+        <rect x="972" y="70" width="228" height="48" rx="12"/>
+        <rect x="972" y="128" width="228" height="48" rx="12"/>
+        <rect x="972" y="186" width="228" height="48" rx="12"/>
+        <rect x="972" y="244" width="228" height="48" rx="12"/>
+      </g>
+      <g fill="#3ddc84">
+        <circle cx="998" cy="94" r="5"/>
+        <circle cx="998" cy="152" r="5"/>
+        <circle cx="998" cy="268" r="5"/>
+      </g>
+      <circle cx="998" cy="210" r="5" fill="#ff8c2f"/>
+      <g fill="#ffffff" fill-opacity="0.22">
+        <rect x="1018" y="90" width="92" height="8" rx="4"/>
+        <rect x="1018" y="148" width="120" height="8" rx="4"/>
+        <rect x="1018" y="206" width="70" height="8" rx="4"/>
+        <rect x="1018" y="264" width="104" height="8" rx="4"/>
+      </g>
+      <g stroke="#ffffff" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round">
+        <path d="M1160 86v16M1170 86v16M1180 86v16"/>
+        <path d="M1160 144v16M1170 144v16M1180 144v16"/>
+        <path d="M1160 202v16M1170 202v16M1180 202v16"/>
+        <path d="M1160 260v16M1170 260v16M1180 260v16"/>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,166 +1,85 @@
-# 🚀 Unraid MCP Server
+<p align="center">
+  <img src="assets/banner.svg" alt="Unraid MCP: manage your Unraid server from Claude Code and any MCP client" width="100%">
+</p>
 
-[![Python Version](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![FastMCP](https://img.shields.io/badge/FastMCP-2.11.2+-green.svg)](https://github.com/jlowin/fastmcp)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+<p align="center">
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.10+-3776AB?logo=python&logoColor=white" alt="Python 3.10+"></a>
+  <a href="https://github.com/jlowin/fastmcp"><img src="https://img.shields.io/badge/FastMCP-2.11+-ff6a2b" alt="FastMCP 2.11+"></a>
+  <a href="https://github.com/unraid/api"><img src="https://img.shields.io/badge/Unraid%20API-4.37-f15a2c" alt="Unraid API 4.37"></a>
+  <a href="#-install-as-a-claude-code-plugin"><img src="https://img.shields.io/badge/Claude%20Code-plugin-d97757" alt="Claude Code plugin"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 
-**A powerful MCP (Model Context Protocol) server that provides comprehensive tools to interact with an Unraid server's GraphQL API.**
+<p align="center">
+  <b>Ask about your Unraid server in plain language.</b><br>
+  An MCP server that exposes the Unraid GraphQL API as 55 tools: array and disks, Docker, VMs, shares, notifications, live metrics and more.
+</p>
 
-> [!NOTE]
-> This repository is a fork of [jmagar/unraid-mcp](https://github.com/jmagar/unraid-mcp) but with the currently up-to-date GraphQL schema.
-
-## ✨ Features
-
-- 🔧 **55 Tools**: Complete Unraid management through MCP protocol
-- 🧩 **Claude Code Plugin**: Installable as a plugin for Claude Code (CLI and VS Code)
-- ✅ **Current Schema**: Verified against Unraid API 4.37.13 (Unraid 7.2)
-- 🏗️ **Modular Architecture**: Clean, maintainable, and extensible codebase  
-- ⚡ **High Performance**: Async/concurrent operations with optimized timeouts
-- 🔄 **Real-time Data**: WebSocket subscriptions for live log streaming
-- 📊 **Health Monitoring**: Comprehensive system diagnostics and status
-- 🐳 **Docker Ready**: Full containerization support with Docker Compose
-- 🔒 **Secure**: Proper SSL/TLS configuration and API key management
-- 📝 **Rich Logging**: Structured logging with rotation and multiple levels
-
----
-
-## 📋 Table of Contents
-
-- [Quick Start](#-quick-start)
-- [Installation](#-installation)
-- [Claude Code Plugin](#-claude-code-plugin)
-- [Configuration](#-configuration)
-- [Available Tools & Resources](#-available-tools--resources)
-- [Development](#-development)
-- [Architecture](#-architecture)
-- [Troubleshooting](#-troubleshooting)
+<p align="center">
+  <a href="#-install-as-a-claude-code-plugin">Plugin install</a> ·
+  <a href="#-other-ways-to-run-it">Other setups</a> ·
+  <a href="#%EF%B8%8F-tools">Tools</a> ·
+  <a href="#%EF%B8%8F-configuration">Configuration</a> ·
+  <a href="#-troubleshooting">Troubleshooting</a> ·
+  <a href="#-development">Development</a>
+</p>
 
 ---
 
-## 🚀 Quick Start
+## ✨ What you can do with it
 
-### Prerequisites
-- Docker and Docker Compose (recommended)
-- OR Python 3.10+ with [uv](https://github.com/astral-sh/uv) for development
-- Unraid server with GraphQL API enabled
+> *"Which containers have updates available?"* · *"Show me the last 50 log lines of Jellyfin."* ·
+> *"How hot are my disks?"* · *"Is the parity check done?"* · *"Restart the AdGuard container."*
 
-### 1. Clone Repository
-```bash
-git clone https://github.com/ToxicTolerance/unraid-mcp
-cd unraid-mcp
-```
-
-### 2. Configure Environment
-```bash
-cp .env.example .env
-# Edit .env with your Unraid API details
-```
-
-### 3. Deploy with Docker (Recommended)
-```bash
-# Start with Docker Compose
-docker compose up -d
-
-# View logs
-docker compose logs -f unraid-mcp
-```
-
-### OR 3. Run for Development
-```bash
-# Install dependencies
-uv sync
-
-# Run development server
-./dev.sh
-```
+| | |
+|---|---|
+| 🧩 **Claude Code plugin** | Two commands to install in the CLI or the VS Code extension. No Docker, no open port. |
+| 🔧 **55 tools** | Read and manage the array, disks, Docker, VMs, shares, notifications, API keys, UPS and rclone. |
+| ✅ **Current schema** | Every query is validated against Unraid API 4.37.13 (Unraid 7.2). |
+| 🔌 **Any MCP client** | Runs over stdio or as a streamable HTTP server, locally or in Docker. |
+| 🔒 **Your keys stay local** | The plugin stores the API key in your system credential store. |
 
 ---
 
-## 📦 Installation
+## 🚀 Install as a Claude Code plugin
 
-### 🐳 Docker Deployment (Recommended)
+**Requirements:** [uv](https://docs.astral.sh/uv/getting-started/installation/) on your `PATH`, and an Unraid API key
+(Unraid web UI → **Settings → Management Access → API Keys**).
 
-The easiest way to run the Unraid MCP Server is with Docker:
-
-```bash
-# Clone repository
-git clone https://github.com/ToxicTolerance/unraid-mcp
-cd unraid-mcp
-
-# Set required environment variables
-export UNRAID_API_URL="http://your-unraid-server/graphql"
-export UNRAID_API_KEY="your_api_key_here"
-
-# Deploy with Docker Compose
-docker compose up -d
-
-# View logs
-docker compose logs -f unraid-mcp
-```
-
-#### Manual Docker Build
-```bash
-# Build and run manually
-docker build -t unraid-mcp-server .
-docker run -d --name unraid-mcp \
-  --restart unless-stopped \
-  -p 6970:6970 \
-  -e UNRAID_API_URL="http://your-unraid-server/graphql" \
-  -e UNRAID_API_KEY="your_api_key_here" \
-  unraid-mcp-server
-```
-
-### 🔧 Development Installation
-
-For development and testing:
-
-```bash
-# Clone repository
-git clone https://github.com/ToxicTolerance/unraid-mcp
-cd unraid-mcp
-
-# Install dependencies with uv
-uv sync
-
-# Install development dependencies  
-uv sync --extra dev
-
-# Configure environment
-cp .env.example .env
-# Edit .env with your settings
-
-# Run development server
-./dev.sh
-```
-
----
-
-## 🧩 Claude Code Plugin
-
-This repository is also a [Claude Code](https://claude.com/claude-code) plugin and its own
-single-plugin marketplace. It runs the server over stdio, so no Docker or open port is needed.
-Requires [uv](https://github.com/astral-sh/uv) on your `PATH`.
-
-### Install (Claude Code CLI or the VS Code extension)
-
-In the Claude Code prompt box:
+In the Claude Code prompt box (CLI or VS Code extension):
 
 ```text
 /plugin marketplace add ToxicTolerance/unraid-mcp
 /plugin install unraid-mcp@unraid-mcp
 ```
 
-To install from a local clone instead, pass its path:
-`/plugin marketplace add C:\path\to\unraid-mcp`.
+You are asked for three values:
 
-On install you are asked for the **Unraid API URL** (e.g. `https://192.168.1.10/graphql`), the
-**API key** (stored in your credential store, not in settings files) and whether to
-**verify SSL** (`false` for self-signed certificates). Change them later via `/plugin` →
-*Configure options*. The first start creates a Python environment, which can take a minute.
+| Option | Example | Notes |
+|---|---|---|
+| **Unraid API URL** | `https://192.168.1.10/graphql` | The `/graphql` endpoint of your server |
+| **Unraid API key** | | Stored in the credential store, not in settings files |
+| **Verify SSL certificate** | `false` | Use `false` for a self-signed certificate, or a path to a CA bundle |
 
-### Alternative: plain MCP server (no plugin)
+That's it. The first start builds a Python environment, which can take a minute. Change the values later via
+`/plugin` → *Configure options*.
+
+> [!TIP]
+> Many tools change things on your server (stop containers, start VMs, delete API keys). For read-only use, create a
+> key with the **Viewer** role; the write tools then fail with a permission error.
+
+---
+
+## 🔌 Other ways to run it
+
+<details>
+<summary><b>Claude Code without the plugin</b> (<code>claude mcp add</code>)</summary>
+
+<br>
 
 ```bash
+git clone https://github.com/ToxicTolerance/unraid-mcp
+
 claude mcp add --transport stdio --scope user \
   --env UNRAID_MCP_TRANSPORT=stdio \
   --env UNRAID_API_URL=https://your-unraid-server/graphql \
@@ -168,302 +87,405 @@ claude mcp add --transport stdio --scope user \
   unraid -- uv run --directory /path/to/unraid-mcp unraid-mcp-server
 ```
 
-If a `.env` file exists in the clone, the URL and key can be omitted from the command.
+If the clone contains a `.env` file, the URL and key can be left out of the command.
+
+</details>
+
+<details>
+<summary><b>Other stdio clients</b> (Claude Desktop, Cursor, …)</summary>
+
+<br>
+
+Add this to the client's MCP configuration:
+
+```json
+{
+  "mcpServers": {
+    "unraid": {
+      "command": "uv",
+      "args": ["run", "--directory", "/path/to/unraid-mcp", "unraid-mcp-server"],
+      "env": {
+        "UNRAID_MCP_TRANSPORT": "stdio",
+        "UNRAID_API_URL": "https://your-unraid-server/graphql",
+        "UNRAID_API_KEY": "your_api_key",
+        "UNRAID_VERIFY_SSL": "false"
+      }
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><b>Docker</b> (HTTP server for remote clients)</summary>
+
+<br>
+
+```bash
+git clone https://github.com/ToxicTolerance/unraid-mcp
+cd unraid-mcp
+cp .env.example .env        # set UNRAID_API_URL and UNRAID_API_KEY
+
+docker compose up -d
+docker compose logs -f unraid-mcp
+```
+
+The server listens on `http://<host>:6970/mcp` (streamable HTTP). It has no authentication of its own, so keep it on
+a trusted network.
+
+</details>
+
+<details>
+<summary><b>From source</b> (HTTP server with <code>uv</code>)</summary>
+
+<br>
+
+```bash
+git clone https://github.com/ToxicTolerance/unraid-mcp
+cd unraid-mcp
+cp .env.example .env        # set UNRAID_API_URL and UNRAID_API_KEY
+
+uv sync
+uv run unraid-mcp-server    # http://localhost:6970/mcp
+```
+
+</details>
+
+---
+
+## 🛠️ Tools
+
+| Category | Tools | What it covers |
+|---|:-:|---|
+| 🖥️ System | 5 | Hardware, OS, array status, registration, variables |
+| 📈 Metrics | 5 | CPU, memory, temperatures, network throughput, system time |
+| 💾 Storage | 9 | Shares, disks and SMART data, log files, parity checks |
+| 🐳 Docker | 7 | Containers, logs, updates, port conflicts |
+| 💻 Virtual machines | 3 | List, inspect and control VMs |
+| 🔔 Notifications | 5 | Read, create and archive notifications |
+| 🔐 Security | 4 | API key management |
+| ☁️ RClone | 4 | Cloud storage remotes |
+| 🔗 Connect | 4 | Unraid Connect status and sign-in |
+| 🧩 Plugins | 3 | Unraid API plugins |
+| 🔋 UPS | 3 | UPS devices and configuration |
+| 🏥 Health and diagnostics | 3 | Health check, subscription diagnostics |
+
+<details>
+<summary><b>🖥️ System</b></summary>
+
+| Tool | Description |
+|---|---|
+| `get_system_info()` | OS, CPU, memory, baseboard and version information |
+| `get_array_status()` | Array state, capacity and per-disk details |
+| `get_network_config()` | Network access URLs |
+| `get_registration_info()` | Unraid license and registration details |
+| `get_unraid_variables()` | System variables and settings |
+
+</details>
+
+<details>
+<summary><b>📈 Metrics</b></summary>
+
+| Tool | Description |
+|---|---|
+| `get_system_metrics()` | Current CPU and memory utilization |
+| `get_temperatures()` | Temperature sensors (CPU, board, disks, NVMe) with a summary |
+| `get_network_metrics(include_virtual)` | Live per-interface throughput and error counters |
+| `get_network_interfaces()` | Interface configuration: addresses, speed, state |
+| `get_system_time()` | Server time, timezone and NTP configuration |
+
+</details>
+
+<details>
+<summary><b>💾 Storage</b></summary>
+
+| Tool | Description |
+|---|---|
+| `get_shares_info()` | User shares with usage and settings |
+| `list_physical_disks()` | Physical disks in the system |
+| `get_disk_details(disk_id)` | SMART status, temperature and partitions of one disk |
+| `list_available_log_files()` | Log files that can be read |
+| `get_logs(log_file_path, tail_lines)` | Tail of a log file |
+| `start_parity_check(correct)` | Start a parity check, optionally correcting errors |
+| `pause_parity_check()` | Pause the running parity check |
+| `resume_parity_check()` | Resume a paused parity check |
+| `cancel_parity_check()` | Cancel the running parity check |
+
+</details>
+
+<details>
+<summary><b>🐳 Docker</b></summary>
+
+| Tool | Description |
+|---|---|
+| `list_docker_containers()` | All containers with state, ports and update availability |
+| `get_docker_container_details(container_identifier)` | Full details of one container, by ID or name |
+| `get_docker_container_logs(container_identifier, tail, since)` | Recent log lines of a container |
+| `manage_docker_container(container_id, action)` | `start`, `stop`, `restart`, `pause` or `unpause` |
+| `get_docker_update_statuses()` | Image update status of every container |
+| `update_docker_container(container_identifier)` | Pull the latest image and recreate the container |
+| `get_docker_port_conflicts()` | Port conflicts between containers |
+
+</details>
+
+<details>
+<summary><b>💻 Virtual machines</b></summary>
+
+| Tool | Description |
+|---|---|
+| `list_vms()` | All VMs and their states |
+| `get_vm_details(vm_identifier)` | Details of one VM, by ID, UUID or name |
+| `manage_vm(vm_id, action)` | `start`, `stop`, `pause`, `resume`, `forceStop`, `reboot` or `reset` |
+
+</details>
+
+<details>
+<summary><b>🔔 Notifications</b></summary>
+
+| Tool | Description |
+|---|---|
+| `get_notifications_overview()` | Unread and archived counts by severity |
+| `list_notifications(type, offset, limit, importance)` | Filtered notification list |
+| `get_warnings_and_alerts()` | Deduplicated unread warnings and alerts |
+| `send_notification(subject, description, importance, event, link)` | Create a notification |
+| `archive_notification(notification_id)` | Archive (dismiss) a notification |
+
+</details>
+
+<details>
+<summary><b>🔐 Security</b></summary>
+
+| Tool | Description |
+|---|---|
+| `get_api_keys()` | API keys with roles and permissions (secrets are not returned) |
+| `create_api_key(name, roles, description, permissions)` | Create a key; the secret is returned once |
+| `update_api_key(key_id, name, roles, description, permissions)` | Change a key |
+| `delete_api_key(key_id)` | Delete a key |
+
+Roles are `ADMIN`, `CONNECT`, `GUEST` and `VIEWER`.
+
+</details>
+
+<details>
+<summary><b>☁️ RClone</b></summary>
+
+| Tool | Description |
+|---|---|
+| `list_rclone_remotes()` | Configured remotes |
+| `get_rclone_config_form(provider_type)` | Configuration schema for a provider |
+| `create_rclone_remote(name, provider_type, parameters)` | Create a remote |
+| `delete_rclone_remote(name)` | Delete a remote |
+
+</details>
+
+<details>
+<summary><b>🔗 Connect</b></summary>
+
+| Tool | Description |
+|---|---|
+| `get_connect_status()` | Unraid Connect status and settings |
+| `update_connect_settings(...)` | Change Connect settings |
+| `sign_in_connect(...)` | Sign in to Unraid Connect |
+| `sign_out_connect()` | Sign out of Unraid Connect |
+
+</details>
+
+<details>
+<summary><b>🧩 Plugins</b></summary>
+
+| Tool | Description |
+|---|---|
+| `list_plugins()` | Installed Unraid API plugins |
+| `add_plugin(names, restart)` | Add API plugins |
+| `remove_plugin(names, restart)` | Remove API plugins |
+
+</details>
+
+<details>
+<summary><b>🔋 UPS</b></summary>
+
+| Tool | Description |
+|---|---|
+| `get_ups_devices()` | UPS status, battery and power readings |
+| `get_ups_config()` | UPS configuration |
+| `configure_ups(config)` | Change the UPS configuration |
+
+</details>
+
+<details>
+<summary><b>🏥 Health and diagnostics</b></summary>
+
+| Tool | Description |
+|---|---|
+| `health_check()` | API reachability, latency, array state, alerts and container summary |
+| `test_subscription_query(subscription_query)` | Try a GraphQL subscription over WebSocket |
+| `diagnose_subscriptions()` | State of the subscription system |
+
+**Resource:** `unraid://logs/stream` streams the Unraid syslog live. It needs
+`UNRAID_AUTO_START_SUBSCRIPTIONS=true`, which the plugin turns off by default.
+
+</details>
 
 ---
 
 ## ⚙️ Configuration
 
-### Environment Variables
+The plugin takes its settings from the install dialog. Every other setup reads environment variables, or a `.env`
+file in the project root (see [.env.example](.env.example)).
 
-Create `.env` file in the project root:
+| Variable | Default | Description |
+|---|---|---|
+| `UNRAID_API_URL` | *required* | GraphQL endpoint, e.g. `https://tower.local/graphql` |
+| `UNRAID_API_KEY` | *required* | Unraid API key |
+| `UNRAID_VERIFY_SSL` | `true` | `true`, `false`, or a path to a CA bundle |
+| `UNRAID_MCP_TRANSPORT` | `streamable-http` | `streamable-http`, `stdio`, or `sse` (deprecated) |
+| `UNRAID_MCP_HOST` | `0.0.0.0` | Bind address for the HTTP transports |
+| `UNRAID_MCP_PORT` | `6970` | Port for the HTTP transports |
+| `UNRAID_MCP_LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR` |
+| `UNRAID_MCP_LOG_FILE` | `unraid-mcp.log` | Log file name inside `unraid_mcp/logs/` |
+| `UNRAID_AUTO_START_SUBSCRIPTIONS` | `true` | Start the live log subscription automatically |
+| `UNRAID_MAX_RECONNECT_ATTEMPTS` | `10` | WebSocket reconnect attempts |
+| `UNRAID_AUTOSTART_LOG_PATH` | | Log file to stream instead of the default syslog |
 
-```bash
-# Core API Configuration (Required)
-UNRAID_API_URL=https://your-unraid-server-url/graphql
-UNRAID_API_KEY=your_unraid_api_key
-
-# MCP Server Settings
-UNRAID_MCP_TRANSPORT=streamable-http  # streamable-http (recommended), sse (deprecated), stdio
-UNRAID_MCP_HOST=0.0.0.0
-UNRAID_MCP_PORT=6970
-
-# Logging Configuration
-UNRAID_MCP_LOG_LEVEL=INFO  # DEBUG, INFO, WARNING, ERROR
-UNRAID_MCP_LOG_FILE=unraid-mcp.log
-
-# SSL/TLS Configuration  
-UNRAID_VERIFY_SSL=true  # true, false, or path to CA bundle
-
-# Optional: Log Stream Configuration
-# UNRAID_AUTOSTART_LOG_PATH=/var/log/syslog  # Path for log streaming resource
-```
-
-### Transport Options
-
-| Transport | Description | Use Case |
-|-----------|-------------|----------|
-| `streamable-http` | HTTP-based (recommended) | Most compatible, best performance |
-| `sse` | Server-Sent Events (deprecated) | Legacy support only |
-| `stdio` | Standard I/O | Direct integration scenarios |
-
----
-
-## 🛠️ Available Tools & Resources
-
-### System Information & Status
-- `get_system_info()` - Comprehensive system, OS, CPU, memory, hardware info
-- `get_array_status()` - Storage array status, capacity, and disk details
-- `get_unraid_variables()` - System variables and settings
-- `get_network_config()` - Network configuration and access URLs
-- `get_registration_info()` - Unraid registration details
-
-### Metrics
-- `get_system_metrics()` - Current CPU and memory utilization
-- `get_temperatures()` - Temperature sensors (CPU, board, disks, NVMe) with summary
-- `get_network_metrics(include_virtual)` - Live per-interface throughput and error counters
-- `get_network_interfaces()` - Interface configuration (addresses, speed, state)
-- `get_system_time()` - Server time, timezone and NTP configuration
-
-### Storage Management
-- `get_shares_info()` - User shares information
-- `list_physical_disks()` - Physical disk discovery
-- `get_disk_details(disk_id)` - SMART data and detailed disk info
-- `list_available_log_files()` - Available system logs
-- `get_logs(log_file_path, tail_lines)` - Log file content retrieval
-- `start_parity_check(correct)` / `pause_parity_check()` / `resume_parity_check()` / `cancel_parity_check()` - Parity check control
-
-### Docker Container Management
-- `list_docker_containers()` - List all containers, including update availability
-- `manage_docker_container(container_id, action)` - start / stop / restart / pause / unpause (by ID or name)
-- `get_docker_container_details(container_identifier)` - Detailed container information
-- `get_docker_container_logs(container_identifier, tail, since)` - Recent container log lines
-- `get_docker_update_statuses()` - Image update status of every container
-- `update_docker_container(container_identifier)` - Pull the latest image and recreate the container
-- `get_docker_port_conflicts()` - Port conflicts between containers
-
-### Virtual Machine Management
-- `list_vms()` - List all VMs and their states
-- `manage_vm(vm_id, action)` - VM lifecycle (start/stop/pause/resume/forceStop/reboot/reset)
-- `get_vm_details(vm_identifier)` - Detailed VM information
-
-### Cloud Storage (RClone)
-- `list_rclone_remotes()` - List configured remotes
-- `get_rclone_config_form(provider_type)` - Configuration schemas
-- `create_rclone_remote(...)` - Create new remote
-- `delete_rclone_remote(name)` - Remove existing remote
-
-### Health Monitoring
-- `health_check()` - Comprehensive system health assessment
-
-### Connect Management
-- `get_connect_status()` - Unraid Connect status and settings
-- `update_connect_settings(...)` - Update Connect settings
-- `sign_in_connect(...)` / `sign_out_connect()` - Connect sign-in management
-
-### Notifications
-- `get_notifications_overview()` - Notification counts by severity
-- `list_notifications(type, offset, limit, importance)` - Filtered notification listing
-- `get_warnings_and_alerts()` - Deduplicated unread warnings and alerts
-- `send_notification(subject, description, importance, event, link)` - Create a notification
-- `archive_notification(notification_id)` - Archive (dismiss) a notification
-
-### Plugins
-- `list_plugins()` - List installed API plugins
-- `add_plugin(names, restart)` / `remove_plugin(names, restart)` - Manage API plugins
-
-### Security
-- `get_api_keys()` - List API keys with roles and permissions (secrets are not returned)
-- `create_api_key(name, roles, description, permissions)` - Create an API key
-- `update_api_key(key_id, ...)` - Update name, roles, description or permissions
-- `delete_api_key(key_id)` - Delete an API key
-
-### UPS Management
-- `get_ups_devices()` - UPS status and metrics
-- `get_ups_config()` - UPS configuration
-- `configure_ups(config)` - Update UPS configuration
-
-### Real-time Subscriptions & Resources
-- `test_subscription_query(query)` - Test GraphQL subscriptions
-- `diagnose_subscriptions()` - Subscription system diagnostics
-
-### MCP Resources (Real-time Data)
-- `unraid://logs/stream` - Live log streaming from `/var/log/syslog` with WebSocket subscriptions
-
-> **Note**: MCP Resources provide real-time data streams that can be accessed via MCP clients. The log stream resource automatically connects to your Unraid system logs and provides live updates.
-
----
-
-
-## 🔧 Development
-
-### Project Structure
-```
-unraid-mcp/
-├── unraid_mcp/               # Main package
-│   ├── main.py               # Entry point
-│   ├── config/               # Configuration management
-│   │   ├── settings.py       # Environment & settings
-│   │   └── logging.py        # Logging setup
-│   ├── core/                 # Core infrastructure  
-│   │   ├── client.py         # GraphQL client
-│   │   ├── exceptions.py     # Custom exceptions
-│   │   └── types.py          # Shared data types
-│   ├── subscriptions/        # Real-time subscriptions
-│   │   ├── manager.py        # WebSocket management
-│   │   ├── resources.py      # MCP resources
-│   │   └── diagnostics.py    # Diagnostic tools
-│   ├── tools/                # MCP tool categories
-│   │   ├── docker.py         # Container management
-│   │   ├── system.py         # System information
-│   │   ├── storage.py        # Storage & monitoring
-│   │   ├── health.py         # Health checks
-│   │   ├── metrics.py        # CPU, memory, temperature & network metrics
-│   │   ├── virtualization.py # VM management
-│   │   ├── rclone.py         # Cloud storage
-│   │   ├── connect.py        # Connect management
-│   │   ├── notifications.py  # Notification management
-│   │   ├── plugins.py        # Plugin management
-│   │   ├── security.py       # Security management
-│   │   └── ups.py            # UPS management
-│   └── server.py             # FastMCP server setup
-├── tests/                    # Unit tests
-├── .claude-plugin/           # Claude Code plugin & marketplace manifests
-├── Schema.txt                # Unraid GraphQL schema the tools are written against
-├── dev.sh                    # Development script  
-└── docker-compose.yml        # Docker Compose deployment
-```
-
-### Code Quality Commands
-```bash
-# Format code
-uv run black unraid_mcp/
-
-# Lint code  
-uv run ruff check unraid_mcp/
-
-# Type checking
-uv run mypy unraid_mcp/
-
-# Run tests
-uv run pytest
-```
-
-### Development Workflow
-```bash
-# Start development server (kills existing processes safely)
-./dev.sh
-
-# Stop server only
-./dev.sh --kill
-```
-
-### Adding a New Tool
-1. Pick the matching module in `unraid_mcp/tools/` (or add one and register it in `server.py`)
-2. Add the function inside `register_*_tools()` with the `@mcp.tool()` decorator
-3. Write the GraphQL operation against `Schema.txt` and raise `ToolError` for user-facing errors
-4. Add it to the tool list in this README and cover it with a test in `tests/`
-
-### Debugging GraphQL Issues
-1. Check `Schema.txt` for the current schema; field types must match exactly (a common issue is Int vs Float)
-2. Review the server log in `unraid_mcp/logs/` (set `UNRAID_MCP_LOG_LEVEL=DEBUG` for queries and variables)
-3. Use `test_subscription_query()` and `diagnose_subscriptions()` for WebSocket subscriptions
-
-### Code Style
-- Line length 100 (black and ruff), imports sorted by ruff
-- Type hints on all functions (mypy runs in strict mode)
-- Docstrings on public functions; tool docstrings are what MCP clients see
-
-### Environment File Lookup
-The first file that exists is loaded; variables already set in the environment win:
-1. `/app/.env.local` (container mount)
-2. `.env.local` in the project root
-3. `.env` in the project root
-4. `unraid_mcp/.env`
-
----
-
-## 🏗️ Architecture
-
-### Core Principles
-- **Modular Design**: Separate concerns across focused modules
-- **Async First**: All operations are non-blocking and concurrent-safe  
-- **Error Resilience**: Comprehensive error handling with graceful degradation
-- **Configuration Driven**: Environment-based configuration with validation
-- **Observability**: Structured logging and health monitoring
-
-### Key Components
-
-| Component | Purpose |
-|-----------|---------|
-| **FastMCP Server** | MCP protocol implementation and tool registration |
-| **GraphQL Client** | Async HTTP client with timeout management |
-| **Subscription Manager** | WebSocket connections for real-time data |
-| **Tool Modules** | Domain-specific business logic (Docker, VMs, etc.) |
-| **Configuration System** | Environment loading and validation |
-| **Logging Framework** | Structured logging with file rotation |
+Variables already set in the environment win over the `.env` file. An `http://` URL works too: the server follows
+Unraid's redirect to `https://`.
 
 ---
 
 ## 🐛 Troubleshooting
 
-### Common Issues
+<details>
+<summary><b>The plugin's server does not start</b></summary>
 
-**🔥 Port Already in Use**
+<br>
+
+- Check that `uv --version` works in a new terminal. Claude Code starts the server with `uv run`.
+- The first start downloads dependencies and can take a minute. Reload with `/reload-plugins` afterwards.
+- Look at the server log in `unraid_mcp/logs/unraid-mcp.log` inside the plugin directory.
+
+</details>
+
+<details>
+<summary><b>SSL or certificate errors</b></summary>
+
+<br>
+
+Unraid uses a self-signed certificate unless you set one up. Set *Verify SSL certificate* (plugin) or
+`UNRAID_VERIFY_SSL` to `false`, or point it at your CA bundle.
+
+</details>
+
+<details>
+<summary><b>Authentication or permission errors</b></summary>
+
+<br>
+
+Test the URL and key directly:
+
 ```bash
-./dev.sh  # Automatically kills existing processes
+curl -k -X POST https://your-unraid-server/graphql \
+  -H "x-api-key: your_api_key" -H "Content-Type: application/json" \
+  -d '{"query":"{ info { versions { core { unraid api } } } }"}'
 ```
 
-**🔧 Connection Refused**
-```bash
-# Check Unraid API configuration
-curl -k "${UNRAID_API_URL}" -H "X-API-Key: ${UNRAID_API_KEY}"
-```
+A permission error on a single tool means the key's role does not allow that action.
 
-**📝 Import Errors**  
-```bash
-# Reinstall dependencies
-uv sync --reinstall
-```
+</details>
 
-**🔍 Debug Mode**
-```bash
-# Enable debug logging
-export UNRAID_MCP_LOG_LEVEL=DEBUG
-uv run unraid-mcp-server
-```
+<details>
+<summary><b>A tool reports a GraphQL error after an Unraid update</b></summary>
 
-### Health Check
-```bash
-# Use the built-in health check tool via MCP client
-# or check logs at: logs/unraid-mcp.log
-```
+<br>
+
+The Unraid API changes between releases. The tools are written against the schema in [Schema.txt](Schema.txt)
+(API 4.37.13). Please [open an issue](https://github.com/ToxicTolerance/unraid-mcp/issues) with the tool name and
+the error message.
+
+</details>
+
+<details>
+<summary><b>Port 6970 is already in use</b> (HTTP setups)</summary>
+
+<br>
+
+Set `UNRAID_MCP_PORT` to another port, or run `./dev.sh`, which stops a previous instance before starting.
+
+</details>
 
 ---
+
+## 🔧 Development
+
+```bash
+uv sync --extra dev
+
+uv run pytest                 # tests
+uv run ruff check unraid_mcp  # lint
+uv run mypy unraid_mcp        # type check
+uv run black unraid_mcp       # format
+
+./dev.sh                      # run the HTTP server, replacing a running instance
+./dev.sh --kill               # stop it
+```
+
+<details>
+<summary><b>Project structure</b></summary>
+
+```
+unraid-mcp/
+├── .claude-plugin/           # Claude Code plugin and marketplace manifests
+├── assets/                   # README banner
+├── unraid_mcp/
+│   ├── main.py               # Entry point
+│   ├── server.py             # FastMCP server setup and tool registration
+│   ├── config/               # Settings and logging
+│   ├── core/                 # GraphQL client, exceptions, shared types
+│   ├── subscriptions/        # WebSocket subscriptions, resources, diagnostics
+│   └── tools/                # One module per tool category
+├── tests/                    # Unit tests
+├── Schema.txt                # Unraid GraphQL schema the tools are written against
+├── Dockerfile
+├── docker-compose.yml
+└── dev.sh                    # Development server script
+```
+
+</details>
+
+<details>
+<summary><b>Adding a tool</b></summary>
+
+<br>
+
+1. Pick the matching module in `unraid_mcp/tools/`, or add one and register it in `server.py`.
+2. Add the function inside `register_*_tools()` with the `@mcp.tool()` decorator. Its docstring is what MCP clients see.
+3. Write the GraphQL operation against `Schema.txt` and raise `ToolError` for user-facing errors.
+4. Add the tool to this README and cover it with a test in `tests/`.
+
+Code style: line length 100, type hints on every function (mypy runs in strict mode), imports sorted by ruff.
+
+</details>
+
+<details>
+<summary><b>Debugging GraphQL issues</b></summary>
+
+<br>
+
+1. Check `Schema.txt`; field types must match exactly (a common issue is Int vs Float).
+2. Set `UNRAID_MCP_LOG_LEVEL=DEBUG` to log queries and variables, then read `unraid_mcp/logs/`.
+3. Use `test_subscription_query()` and `diagnose_subscriptions()` for WebSocket subscriptions.
+
+</details>
+
+---
+
+## 🙏 Credits
+
+Based on [jmagar/unraid-mcp](https://github.com/jmagar/unraid-mcp), updated to the current Unraid GraphQL schema and
+packaged as a Claude Code plugin. Built with [FastMCP](https://github.com/jlowin/fastmcp).
+
+This project is not affiliated with Lime Technology or Unraid.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`  
-3. Run tests: `uv run pytest`
-4. Commit changes: `git commit -m 'Add amazing feature'`
-5. Push to branch: `git push origin feature/amazing-feature`
-6. Open a Pull Request
-
----
-
-## 📞 Support
-
-- 📚 Documentation: Check inline code documentation
-- 🐛 Issues: [GitHub Issues](https://github.com/ToxicTolerance/unraid-mcp/issues)
-- 💬 Discussions: Use GitHub Discussions for questions
-
----
-
-*Built with ❤️ for the Unraid community*
+[MIT](LICENSE)
