@@ -318,6 +318,7 @@ unraid-mcp/
 │   │   ├── system.py         # System information
 │   │   ├── storage.py        # Storage & monitoring
 │   │   ├── health.py         # Health checks
+│   │   ├── metrics.py        # CPU, memory, temperature & network metrics
 │   │   ├── virtualization.py # VM management
 │   │   ├── rclone.py         # Cloud storage
 │   │   ├── connect.py        # Connect management
@@ -326,7 +327,9 @@ unraid-mcp/
 │   │   ├── security.py       # Security management
 │   │   └── ups.py            # UPS management
 │   └── server.py             # FastMCP server setup
-├── logs/                     # Log files (auto-created)
+├── tests/                    # Unit tests
+├── .claude-plugin/           # Claude Code plugin & marketplace manifests
+├── Schema.txt                # Unraid GraphQL schema the tools are written against
 ├── dev.sh                    # Development script  
 └── docker-compose.yml        # Docker Compose deployment
 ```
@@ -354,6 +357,29 @@ uv run pytest
 # Stop server only
 ./dev.sh --kill
 ```
+
+### Adding a New Tool
+1. Pick the matching module in `unraid_mcp/tools/` (or add one and register it in `server.py`)
+2. Add the function inside `register_*_tools()` with the `@mcp.tool()` decorator
+3. Write the GraphQL operation against `Schema.txt` and raise `ToolError` for user-facing errors
+4. Add it to the tool list in this README and cover it with a test in `tests/`
+
+### Debugging GraphQL Issues
+1. Check `Schema.txt` for the current schema; field types must match exactly (a common issue is Int vs Float)
+2. Review the server log in `unraid_mcp/logs/` (set `UNRAID_MCP_LOG_LEVEL=DEBUG` for queries and variables)
+3. Use `test_subscription_query()` and `diagnose_subscriptions()` for WebSocket subscriptions
+
+### Code Style
+- Line length 100 (black and ruff), imports sorted by ruff
+- Type hints on all functions (mypy runs in strict mode)
+- Docstrings on public functions; tool docstrings are what MCP clients see
+
+### Environment File Lookup
+The first file that exists is loaded; variables already set in the environment win:
+1. `/app/.env.local` (container mount)
+2. `.env.local` in the project root
+3. `.env` in the project root
+4. `unraid_mcp/.env`
 
 ---
 
