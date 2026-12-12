@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "unraid-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "MCP Server for Unraid API - provides tools to interact with an Unraid server's GraphQL API"
 authors = [
     {name = "jmagar", email = "jmagar@users.noreply.github.com"}
@@ -33,8 +33,6 @@ dependencies = [
     "websockets>=13.1,<14.0",
     "rich>=14.1.0",
     "pytz>=2025.2",
-    "mypy>=1.17.1",
-    "ruff>=0.12.8",
 ]
 
 [project.optional-dependencies]
@@ -49,9 +47,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/jmagar/unraid-mcp"
-Repository = "https://github.com/jmagar/unraid-mcp"
-Issues = "https://github.com/jmagar/unraid-mcp/issues"
+Homepage = "https://github.com/ToxicTolerance/unraid-mcp"
+Repository = "https://github.com/ToxicTolerance/unraid-mcp"
+Issues = "https://github.com/ToxicTolerance/unraid-mcp/issues"
 
 [project.scripts]
 unraid-mcp-server = "unraid_mcp.main:main"
@@ -124,8 +122,6 @@ addopts = [
     "--strict-config",
     "--cov=unraid_mcp",
     "--cov-report=term-missing",
-    "--cov-report=html",
-    "--cov-report=xml",
 ]
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",

@@ -7,11 +7,15 @@ and detailed container information retrieval.
 
 from typing import Any
 
+import httpx
 from fastmcp import FastMCP
 
 from ..config.logging import logger
 from ..core.client import make_graphql_request
 from ..core.exceptions import ToolError
+
+# Image pulls and registry digest checks can take minutes
+DOCKER_UPDATE_TIMEOUT = httpx.Timeout(10.0, read=600.0, connect=5.0)
 
 
 def find_container_by_identifier(
@@ -72,6 +76,37 @@ def get_available_container_names(containers: list[dict[str, Any]]) -> list[str]
     return names
 
 
+VALID_CONTAINER_ACTIONS = ["start", "stop", "restart", "pause", "unpause"]
+
+
+async def resolve_container_id(container_identifier: str) -> str:
+    """Resolve a container name or ID to the container's PrefixedID.
+
+    Raises:
+        ToolError: If no container matches the identifier
+    """
+    query = """
+    query ResolveContainerID {
+      docker {
+        containers {
+          id
+          names
+        }
+      }
+    }
+    """
+    response = await make_graphql_request(query)
+    containers = (response.get("docker") or {}).get("containers", [])
+    container = find_container_by_identifier(container_identifier, containers)
+    if not container:
+        error_msg = f"Container '{container_identifier}' not found."
+        available_names = get_available_container_names(containers)
+        if available_names:
+            error_msg += f" Available containers: {', '.join(available_names[:10])}"
+        raise ToolError(error_msg)
+    return str(container.get("id", ""))
+
+
 def register_docker_tools(mcp: FastMCP) -> None:
     """Register all Docker tools with the FastMCP instance.
 
@@ -99,6 +134,9 @@ def register_docker_tools(mcp: FastMCP) -> None:
               state
               status
               autoStart
+              isUpdateAvailable
+              isRebuildReady
+              webUiUrl
               ports {
                 ip
                 privatePort
@@ -122,20 +160,20 @@ def register_docker_tools(mcp: FastMCP) -> None:
 
     @mcp.tool()
     async def manage_docker_container(container_id: str, action: str) -> dict[str, Any]:
-        """Starts or stops a specific Docker container. Action must be 'start' or 'stop'.
+        """Starts, stops, restarts, pauses or unpauses a specific Docker container.
 
         Args:
-            container_id: Container ID to manage
-            action: Action to perform - 'start' or 'stop'
+            container_id: Container ID or name to manage
+            action: Action to perform - 'start', 'stop', 'restart', 'pause' or 'unpause'
 
         Returns:
             Dict containing operation result and container information
         """
         import asyncio
 
-        if action.lower() not in ["start", "stop"]:
+        if action.lower() not in VALID_CONTAINER_ACTIONS:
             logger.warning(f"Invalid action '{action}' for manage_docker_container")
-            raise ToolError("Invalid action. Must be 'start' or 'stop'.")
+            raise ToolError(f"Invalid action. Must be one of {VALID_CONTAINER_ACTIONS}.")
 
         mutation_name = action.lower()
 
@@ -368,6 +406,22 @@ def register_docker_tools(mcp: FastMCP) -> None:
               networkSettings
               mounts
               autoStart
+              autoStartOrder
+              autoStartWait
+              isUpdateAvailable
+              isRebuildReady
+              isOrphaned
+              lanIpPorts
+              webUiUrl
+              iconUrl
+              projectUrl
+              supportUrl
+              registryUrl
+              templatePath
+              shell
+              sizeRw
+              sizeLog
+              tailscaleEnabled
         """
 
         # Fetch all containers first
@@ -416,5 +470,139 @@ def register_docker_tools(mcp: FastMCP) -> None:
         except Exception as e:
             logger.error(f"Error in get_docker_container_details: {e}", exc_info=True)
             raise ToolError(f"Failed to retrieve Docker container details: {str(e)}") from e
+
+    @mcp.tool()
+    async def get_docker_container_logs(
+        container_identifier: str, tail: int = 100, since: str | None = None
+    ) -> dict[str, Any]:
+        """Retrieves recent log lines of a Docker container.
+
+        Args:
+            container_identifier: Container ID or name
+            tail: Number of most recent lines to return (default 100)
+            since: Optional ISO-8601 timestamp (or the cursor of a previous call) to
+                only return lines after that point
+
+        Returns:
+            Dict with containerId, lines (timestamp, message) and a cursor for follow-up calls
+        """
+        query = """
+        query GetDockerContainerLogs($id: PrefixedID!, $since: DateTime, $tail: Int) {
+          docker {
+            logs(id: $id, since: $since, tail: $tail) {
+              containerId
+              cursor
+              lines { timestamp message }
+            }
+          }
+        }
+        """
+        try:
+            logger.info(f"Executing get_docker_container_logs for {container_identifier}")
+            variables: dict[str, Any] = {
+                "id": await resolve_container_id(container_identifier),
+                "tail": tail,
+            }
+            if since:
+                variables["since"] = since
+            response_data = await make_graphql_request(query, variables)
+            logs = (response_data.get("docker") or {}).get("logs", {})
+            return dict(logs) if isinstance(logs, dict) else {}
+        except Exception as e:
+            logger.error(f"Error in get_docker_container_logs: {e}", exc_info=True)
+            raise ToolError(f"Failed to retrieve Docker container logs: {str(e)}") from e
+
+    @mcp.tool()
+    async def get_docker_update_statuses() -> list[dict[str, Any]]:
+        """Lists the image update status of every Docker container.
+
+        Returns:
+            List of {name, updateStatus} where updateStatus is UP_TO_DATE,
+            UPDATE_AVAILABLE, REBUILD_READY or UNKNOWN
+        """
+        query = """
+        query GetDockerUpdateStatuses {
+          docker {
+            containerUpdateStatuses { name updateStatus }
+          }
+        }
+        """
+        try:
+            logger.info("Executing get_docker_update_statuses tool")
+            response_data = await make_graphql_request(query, custom_timeout=DOCKER_UPDATE_TIMEOUT)
+            statuses = (response_data.get("docker") or {}).get("containerUpdateStatuses", [])
+            return list(statuses) if isinstance(statuses, list) else []
+        except Exception as e:
+            logger.error(f"Error in get_docker_update_statuses: {e}", exc_info=True)
+            raise ToolError(f"Failed to retrieve Docker update statuses: {str(e)}") from e
+
+    @mcp.tool()
+    async def update_docker_container(container_identifier: str) -> dict[str, Any]:
+        """Updates a Docker container to the latest version of its image.
+
+        This pulls the new image and recreates the container, which restarts it.
+
+        Args:
+            container_identifier: Container ID or name to update
+
+        Returns:
+            Dict with the updated container's state
+        """
+        mutation = """
+        mutation UpdateDockerContainer($id: PrefixedID!) {
+          docker {
+            updateContainer(id: $id) {
+              id
+              names
+              image
+              state
+              status
+              isUpdateAvailable
+            }
+          }
+        }
+        """
+        try:
+            logger.info(f"Executing update_docker_container for {container_identifier}")
+            container_id = await resolve_container_id(container_identifier)
+            response_data = await make_graphql_request(
+                mutation, {"id": container_id}, custom_timeout=DOCKER_UPDATE_TIMEOUT
+            )
+            updated = (response_data.get("docker") or {}).get("updateContainer")
+            if not isinstance(updated, dict):
+                raise ToolError("Unexpected response from update operation")
+            result = dict(updated)
+            result["success"] = True
+            result["message"] = "Container updated successfully"
+            return result
+        except Exception as e:
+            logger.error(f"Error in update_docker_container: {e}", exc_info=True)
+            raise ToolError(f"Failed to update Docker container: {str(e)}") from e
+
+    @mcp.tool()
+    async def get_docker_port_conflicts() -> dict[str, Any]:
+        """Lists port conflicts between Docker containers.
+
+        Returns:
+            Dict with containerPorts and lanPorts conflict lists
+        """
+        query = """
+        query GetDockerPortConflicts {
+          docker {
+            portConflicts {
+              containerPorts { privatePort type containers { id name } }
+              lanPorts { lanIpPort publicPort type containers { id name } }
+            }
+          }
+        }
+        """
+        try:
+            logger.info("Executing get_docker_port_conflicts tool")
+            response_data = await make_graphql_request(query)
+            conflicts = (response_data.get("docker") or {}).get("portConflicts", {})
+            return dict(conflicts) if isinstance(conflicts, dict) else {}
+        except Exception as e:
+            logger.error(f"Error in get_docker_port_conflicts: {e}", exc_info=True)
+            raise ToolError(f"Failed to retrieve Docker port conflicts: {str(e)}") from e
 
     logger.info("Docker tools registered successfully")

@@ -8,6 +8,7 @@ import sys
 
 from fastmcp import FastMCP
 
+from . import __version__
 from .config.logging import logger
 from .config.settings import (
     UNRAID_API_KEY,
@@ -22,6 +23,7 @@ from .subscriptions.resources import register_subscription_resources
 from .tools.connect import register_connect_tools
 from .tools.docker import register_docker_tools
 from .tools.health import register_health_tools
+from .tools.metrics import register_metrics_tools
 from .tools.notifications import register_notification_tools
 from .tools.plugins import register_plugin_tools
 from .tools.rclone import register_rclone_tools
@@ -35,7 +37,7 @@ from .tools.virtualization import register_vm_tools
 mcp = FastMCP(
     name="Unraid MCP Server",
     instructions="Provides tools to interact with an Unraid server's GraphQL API.",
-    version="0.1.0",
+    version=__version__,
 )
 
 # Initialize subscription manager
@@ -80,6 +82,9 @@ def register_all_modules() -> None:
 
         register_health_tools(mcp)
         logger.info("🏥 Health tools registered")
+
+        register_metrics_tools(mcp)
+        logger.info("📈 Metrics tools registered")
 
         register_rclone_tools(mcp)
         logger.info("☁️  RClone tools registered")

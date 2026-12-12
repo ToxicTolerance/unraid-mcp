@@ -185,7 +185,7 @@ async def _get_system_info() -> dict[str, Any]:
             raw_info["memory_summary"] = "Memory information not available."
 
         # Return the flat structure with all fields at top level
-        return raw_info
+        return dict(raw_info)
 
     except Exception as e:
         logger.error(f"Error in get_system_info: {e}", exc_info=True)
@@ -334,7 +334,7 @@ async def _get_array_status() -> dict[str, Any]:
         raw_array_info["health_summary"] = health_summary
 
         # Return the flat structure with all fields at top level
-        return raw_array_info
+        return dict(raw_array_info)
 
     except Exception as e:
         logger.error(f"Error in get_array_status: {e}", exc_info=True)

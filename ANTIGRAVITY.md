@@ -15,7 +15,7 @@ This is an MCP (Model Context Protocol) server that provides tools to interact w
 uv sync
 
 # Install dev dependencies
-uv sync --group dev
+uv sync --extra dev
 ```
 
 ### Running the Server

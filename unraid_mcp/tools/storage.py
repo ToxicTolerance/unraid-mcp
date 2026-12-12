@@ -192,7 +192,7 @@ def register_storage_tools(mcp: FastMCP) -> None:
             )
 
             # Return the flat structure with all fields at top level
-            return raw_disk
+            return dict(raw_disk)
 
         except Exception as e:
             logger.error(f"Error in get_disk_details for {disk_id}: {e}", exc_info=True)

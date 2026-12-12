@@ -11,7 +11,9 @@
 
 ## ✨ Features
 
-- 🔧 **44 Tools**: Complete Unraid management through MCP protocol
+- 🔧 **55 Tools**: Complete Unraid management through MCP protocol
+- 🧩 **Claude Code Plugin**: Installable as a plugin for Claude Code (CLI and VS Code)
+- ✅ **Current Schema**: Verified against Unraid API 4.37.13 (Unraid 7.2)
 - 🏗️ **Modular Architecture**: Clean, maintainable, and extensible codebase  
 - ⚡ **High Performance**: Async/concurrent operations with optimized timeouts
 - 🔄 **Real-time Data**: WebSocket subscriptions for live log streaming
@@ -26,6 +28,7 @@
 
 - [Quick Start](#-quick-start)
 - [Installation](#-installation)
+- [Claude Code Plugin](#-claude-code-plugin)
 - [Configuration](#-configuration)
 - [Available Tools & Resources](#-available-tools--resources)
 - [Development](#-development)
@@ -43,7 +46,7 @@
 
 ### 1. Clone Repository
 ```bash
-git clone https://github.com/jmagar/unraid-mcp
+git clone https://github.com/ToxicTolerance/unraid-mcp
 cd unraid-mcp
 ```
 
@@ -81,7 +84,7 @@ The easiest way to run the Unraid MCP Server is with Docker:
 
 ```bash
 # Clone repository
-git clone https://github.com/jmagar/unraid-mcp
+git clone https://github.com/ToxicTolerance/unraid-mcp
 cd unraid-mcp
 
 # Set required environment variables
@@ -113,14 +116,14 @@ For development and testing:
 
 ```bash
 # Clone repository
-git clone https://github.com/jmagar/unraid-mcp
+git clone https://github.com/ToxicTolerance/unraid-mcp
 cd unraid-mcp
 
 # Install dependencies with uv
 uv sync
 
 # Install development dependencies  
-uv sync --group dev
+uv sync --extra dev
 
 # Configure environment
 cp .env.example .env
@@ -129,6 +132,43 @@ cp .env.example .env
 # Run development server
 ./dev.sh
 ```
+
+---
+
+## 🧩 Claude Code Plugin
+
+This repository is also a [Claude Code](https://claude.com/claude-code) plugin and its own
+single-plugin marketplace. It runs the server over stdio, so no Docker or open port is needed.
+Requires [uv](https://github.com/astral-sh/uv) on your `PATH`.
+
+### Install (Claude Code CLI or the VS Code extension)
+
+In the Claude Code prompt box:
+
+```text
+/plugin marketplace add ToxicTolerance/unraid-mcp
+/plugin install unraid-mcp@unraid-mcp
+```
+
+To install from a local clone instead, pass its path:
+`/plugin marketplace add C:\path\to\unraid-mcp`.
+
+On install you are asked for the **Unraid API URL** (e.g. `https://192.168.1.10/graphql`), the
+**API key** (stored in your credential store, not in settings files) and whether to
+**verify SSL** (`false` for self-signed certificates). Change them later via `/plugin` →
+*Configure options*. The first start creates a Python environment, which can take a minute.
+
+### Alternative: plain MCP server (no plugin)
+
+```bash
+claude mcp add --transport stdio --scope user \
+  --env UNRAID_MCP_TRANSPORT=stdio \
+  --env UNRAID_API_URL=https://your-unraid-server/graphql \
+  --env UNRAID_API_KEY=your_api_key \
+  unraid -- uv run --directory /path/to/unraid-mcp unraid-mcp-server
+```
+
+If a `.env` file exists in the clone, the URL and key can be omitted from the command.
 
 ---
 
@@ -173,67 +213,75 @@ UNRAID_VERIFY_SSL=true  # true, false, or path to CA bundle
 
 ### System Information & Status
 - `get_system_info()` - Comprehensive system, OS, CPU, memory, hardware info
-- `get_array_status()` - Storage array status, capacity, and disk details  
+- `get_array_status()` - Storage array status, capacity, and disk details
 - `get_unraid_variables()` - System variables and settings
 - `get_network_config()` - Network configuration and access URLs
 - `get_registration_info()` - Unraid registration details
+
+### Metrics
+- `get_system_metrics()` - Current CPU and memory utilization
+- `get_temperatures()` - Temperature sensors (CPU, board, disks, NVMe) with summary
+- `get_network_metrics(include_virtual)` - Live per-interface throughput and error counters
+- `get_network_interfaces()` - Interface configuration (addresses, speed, state)
+- `get_system_time()` - Server time, timezone and NTP configuration
 
 ### Storage Management
 - `get_shares_info()` - User shares information
 - `list_physical_disks()` - Physical disk discovery
 - `get_disk_details(disk_id)` - SMART data and detailed disk info
 - `list_available_log_files()` - Available system logs
-- `get_logs(path, tail_lines)` - Log file content retrieval
-- `get_share_details(name)` - Detailed share information
-- `get_pool_details(name)` - Detailed pool information
-- `get_cache_pool_details(name)` - Detailed cache pool information
-- `get_filesystem_details(path)` - Filesystem usage and details
+- `get_logs(log_file_path, tail_lines)` - Log file content retrieval
+- `start_parity_check(correct)` / `pause_parity_check()` / `resume_parity_check()` / `cancel_parity_check()` - Parity check control
 
-### Docker Container Management  
-- `list_docker_containers()` - List all containers with caching options
-- `manage_docker_container(id, action)` - Start/stop containers (idempotent)
-- `get_docker_container_details(identifier)` - Detailed container information
+### Docker Container Management
+- `list_docker_containers()` - List all containers, including update availability
+- `manage_docker_container(container_id, action)` - start / stop / restart / pause / unpause (by ID or name)
+- `get_docker_container_details(container_identifier)` - Detailed container information
+- `get_docker_container_logs(container_identifier, tail, since)` - Recent container log lines
+- `get_docker_update_statuses()` - Image update status of every container
+- `update_docker_container(container_identifier)` - Pull the latest image and recreate the container
+- `get_docker_port_conflicts()` - Port conflicts between containers
 
 ### Virtual Machine Management
-- `list_vms()` - List all VMs and their states  
-- `manage_vm(id, action)` - VM lifecycle (start/stop/pause/resume/reboot)
-- `get_vm_details(identifier)` - Detailed VM information
+- `list_vms()` - List all VMs and their states
+- `manage_vm(vm_id, action)` - VM lifecycle (start/stop/pause/resume/forceStop/reboot/reset)
+- `get_vm_details(vm_identifier)` - Detailed VM information
 
 ### Cloud Storage (RClone)
 - `list_rclone_remotes()` - List configured remotes
-- `get_rclone_config_form(provider)` - Configuration schemas
-- `create_rclone_remote(name, type, config)` - Create new remote
+- `get_rclone_config_form(provider_type)` - Configuration schemas
+- `create_rclone_remote(...)` - Create new remote
 - `delete_rclone_remote(name)` - Remove existing remote
 
 ### Health Monitoring
 - `health_check()` - Comprehensive system health assessment
 
 ### Connect Management
-- `get_connect_settings()` - Unraid Connect configuration
-- `get_connect_status()` - Connection status
-- `get_connect_vpn_config()` - VPN configuration details
-- `update_connect_settings(settings)` - Update Connect settings
+- `get_connect_status()` - Unraid Connect status and settings
+- `update_connect_settings(...)` - Update Connect settings
+- `sign_in_connect(...)` / `sign_out_connect()` - Connect sign-in management
 
 ### Notifications
 - `get_notifications_overview()` - Notification counts by severity
-- `list_notifications(type, offset, limit)` - Filtered notification listing
-- `dismiss_notification(id)` - Dismiss a notification
+- `list_notifications(type, offset, limit, importance)` - Filtered notification listing
+- `get_warnings_and_alerts()` - Deduplicated unread warnings and alerts
+- `send_notification(subject, description, importance, event, link)` - Create a notification
+- `archive_notification(notification_id)` - Archive (dismiss) a notification
 
 ### Plugins
-- `list_plugins()` - List installed plugins
-- `get_plugin_details(name)` - Detailed plugin information
-- `manage_plugin(name, action)` - Install/update/remove plugins
+- `list_plugins()` - List installed API plugins
+- `add_plugin(names, restart)` / `remove_plugin(names, restart)` - Manage API plugins
 
 ### Security
-- `get_security_settings()` - Security configuration
-- `list_ssl_certificates()` - List SSL certificates
-- `get_certificate_details(id)` - Detailed certificate info
-- `update_security_settings(settings)` - Update security settings
+- `get_api_keys()` - List API keys with roles and permissions (secrets are not returned)
+- `create_api_key(name, roles, description, permissions)` - Create an API key
+- `update_api_key(key_id, ...)` - Update name, roles, description or permissions
+- `delete_api_key(key_id)` - Delete an API key
 
 ### UPS Management
-- `get_ups_status()` - UPS status and metrics
-- `get_ups_settings()` - UPS configuration
-- `update_ups_settings(settings)` - Update UPS settings
+- `get_ups_devices()` - UPS status and metrics
+- `get_ups_config()` - UPS configuration
+- `configure_ups(config)` - Update UPS configuration
 
 ### Real-time Subscriptions & Resources
 - `test_subscription_query(query)` - Test GraphQL subscriptions
@@ -387,7 +435,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 📞 Support
 
 - 📚 Documentation: Check inline code documentation
-- 🐛 Issues: [GitHub Issues](https://github.com/jmagar/unraid-mcp/issues)
+- 🐛 Issues: [GitHub Issues](https://github.com/ToxicTolerance/unraid-mcp/issues)
 - 💬 Discussions: Use GitHub Discussions for questions
 
 ---

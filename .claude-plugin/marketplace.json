@@ -1,0 +1,12 @@
+{
+  "name": "unraid-mcp",
+  "description": "Unraid MCP server for Claude Code",
+  "owner": { "name": "ToxicTolerance" },
+  "plugins": [
+    {
+      "name": "unraid-mcp",
+      "source": "./",
+      "description": "Manage an Unraid server from Claude Code via the Unraid GraphQL API."
+    }
+  ]
+}

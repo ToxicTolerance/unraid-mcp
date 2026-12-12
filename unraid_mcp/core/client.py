@@ -9,6 +9,7 @@ from typing import Any
 
 import httpx
 
+from .. import __version__
 from ..config.logging import logger
 from ..config.settings import TIMEOUT_CONFIG, UNRAID_API_KEY, UNRAID_API_URL, UNRAID_VERIFY_SSL
 from ..core.exceptions import ToolError
@@ -31,13 +32,13 @@ def is_idempotent_error(error_message: str, operation: str) -> bool:
     error_lower = error_message.lower()
 
     # Docker container operation patterns
-    if operation == "start":
+    if operation in ("start", "unpause"):
         return (
             "already started" in error_lower
             or "container already running" in error_lower
             or "http code 304" in error_lower
         )
-    elif operation == "stop":
+    elif operation in ("stop", "pause"):
         return (
             "already stopped" in error_lower
             or "container already stopped" in error_lower
@@ -78,7 +79,7 @@ async def make_graphql_request(
     headers = {
         "Content-Type": "application/json",
         "X-API-Key": UNRAID_API_KEY,
-        "User-Agent": "UnraidMCPServer/0.1.0",  # Custom user-agent
+        "User-Agent": f"UnraidMCPServer/{__version__}",
     }
 
     payload: dict[str, Any] = {"query": query}
@@ -95,6 +96,12 @@ async def make_graphql_request(
     try:
         async with httpx.AsyncClient(timeout=current_timeout, verify=UNRAID_VERIFY_SSL) as client:
             response = await client.post(UNRAID_API_URL, json=payload, headers=headers)
+            # Unraid redirects http:// to https://. httpx would replay a redirected POST
+            # as a GET (dropping the query), so re-POST to the new location ourselves.
+            if response.is_redirect and response.headers.get("location"):
+                redirect_url = str(response.url.join(response.headers["location"]))
+                logger.info(f"Following redirect to {redirect_url}")
+                response = await client.post(redirect_url, json=payload, headers=headers)
             response.raise_for_status()  # Raise an exception for HTTP error codes 4xx/5xx
 
             response_data = response.json()

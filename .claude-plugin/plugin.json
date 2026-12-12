@@ -1,0 +1,44 @@
+{
+  "name": "unraid-mcp",
+  "displayName": "Unraid MCP",
+  "version": "0.2.0",
+  "description": "Manage an Unraid server from Claude Code: array, disks, Docker containers, VMs, shares, notifications, metrics and more via the Unraid GraphQL API.",
+  "author": { "name": "ToxicTolerance" },
+  "license": "MIT",
+  "keywords": ["unraid", "mcp", "homelab", "docker", "nas"],
+  "userConfig": {
+    "api_url": {
+      "type": "string",
+      "title": "Unraid API URL",
+      "description": "GraphQL endpoint of your Unraid server, e.g. https://192.168.1.10/graphql",
+      "required": true
+    },
+    "api_key": {
+      "type": "string",
+      "title": "Unraid API key",
+      "description": "API key created in Unraid under Settings > Management Access > API Keys",
+      "required": true,
+      "sensitive": true
+    },
+    "verify_ssl": {
+      "type": "string",
+      "title": "Verify SSL certificate",
+      "description": "true, false (for self-signed certificates), or a path to a CA bundle",
+      "default": "true"
+    }
+  },
+  "mcpServers": {
+    "unraid": {
+      "command": "uv",
+      "args": ["run", "--directory", "${CLAUDE_PLUGIN_ROOT}", "--no-dev", "unraid-mcp-server"],
+      "env": {
+        "UNRAID_MCP_TRANSPORT": "stdio",
+        "UNRAID_API_URL": "${user_config.api_url}",
+        "UNRAID_API_KEY": "${user_config.api_key}",
+        "UNRAID_VERIFY_SSL": "${user_config.verify_ssl}",
+        "UNRAID_AUTO_START_SUBSCRIPTIONS": "false",
+        "UV_PROJECT_ENVIRONMENT": "${CLAUDE_PLUGIN_DATA}/venv"
+      }
+    }
+  }
+}

@@ -11,6 +11,7 @@ from typing import Any
 
 from fastmcp import FastMCP
 
+from .. import __version__
 from ..config.logging import logger
 from ..config.settings import UNRAID_API_URL, UNRAID_MCP_HOST, UNRAID_MCP_PORT, UNRAID_MCP_TRANSPORT
 from ..core.client import make_graphql_request
@@ -37,7 +38,7 @@ def register_health_tools(mcp: FastMCP) -> None:
               info {
                 machineId
                 time
-                versions { core { unraid } }
+                versions { core { unraid api } }
                 os { uptime }
               }
               array {
@@ -64,11 +65,11 @@ def register_health_tools(mcp: FastMCP) -> None:
             # Base health info
             health_info = {
                 "status": health_status,
-                "timestamp": datetime.datetime.utcnow().isoformat(),
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 "api_latency_ms": api_latency,
                 "server": {
                     "name": "Unraid MCP Server",
-                    "version": "0.1.0",
+                    "version": __version__,
                     "transport": UNRAID_MCP_TRANSPORT,
                     "host": UNRAID_MCP_HOST,
                     "port": UNRAID_MCP_PORT,
@@ -173,7 +174,7 @@ def register_health_tools(mcp: FastMCP) -> None:
             logger.error(f"Health check failed: {e}")
             return {
                 "status": "unhealthy",
-                "timestamp": datetime.datetime.utcnow().isoformat(),
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 "error": str(e),
                 "api_latency_ms": (
                     round((time.time() - start_time) * 1000, 2)
@@ -182,7 +183,7 @@ def register_health_tools(mcp: FastMCP) -> None:
                 ),
                 "server": {
                     "name": "Unraid MCP Server",
-                    "version": "0.1.0",
+                    "version": __version__,
                     "transport": UNRAID_MCP_TRANSPORT,
                     "host": UNRAID_MCP_HOST,
                     "port": UNRAID_MCP_PORT,
